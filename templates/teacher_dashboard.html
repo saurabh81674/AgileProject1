@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Teacher Dashboard</h1>
+        <p class="subtitle">Welcome, {{ name }}</p>
+    </header>
+
+    <div class="tabs-container" style="max-width: 600px; margin: 0 auto 30px auto;">
+        <button class="tab-btn active" onclick="showTab(event, 'AttendanceTab')">Manage Attendance</button>
+        <button class="tab-btn" onclick="showTab(event, 'ApprovalsTab')">
+            Pending Approvals 
+            {% if pending_students %}
+                <span style="background: red; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 5px;">{{ pending_students|length }}</span>
+            {% endif %}
+        </button>
+    </div>
+
+    <div class="forms-wrapper" style="max-width: 800px;">
+        
+        <!-- Attendance Form Tab -->
+        <div id="AttendanceTab" class="form-box active-form">
+            <h2>Manage Attendance</h2>
+            <form action="/check_attendance" method="POST">
+                <label>Select Class</label>
+                <select name="class_name">
+                    <option>SY BSc CS</option>
+                    <option>TY BSc CS</option>
+                </select>
+                
+                <label>Select Subject</label>
+                <select name="subject" required>
+                    {% for sub in subjects %}
+                        <option value="{{ sub }}">{{ sub }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Select Date</label>
+                <input type="date" name="attendance_date" id="dateInput" required>
+                
+                <button type="submit">Check Attendance Status</button>
+            </form>
+        </div>
+
+        <!-- Pending Approvals Tab -->
+        <div id="ApprovalsTab" class="form-box">
+            <h2>Pending Student Registrations</h2>
+            {% if pending_students %}
+                <table class="attendance-table" style="margin-top: 15px;">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Class (Roll No)</th>
+                            <th>Email</th>
+                            <th style="text-align: center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in pending_students %}
+                        <tr>
+                            <td><strong>{{ student[1] }}</strong></td>
+                            <td>{{ student[3] }} ({{ student[2] }})</td>
+                            <td>{{ student[4] }}</td>
+                            <td style="display: flex; gap: 10px; justify-content: center;">
+                                <form action="/process_student_approval" method="POST" style="margin: 0;">
+                                    <input type="hidden" name="pending_id" value="{{ student[0] }}">
+                                    <input type="hidden" name="action" value="Approve">
+                                    <button type="submit" style="background: #10b981; padding: 8px 15px; font-size: 12px;">Approve</button>
+                                </form>
+                                <form action="/process_student_approval" method="POST" style="margin: 0;">
+                                    <input type="hidden" name="pending_id" value="{{ student[0] }}">
+                                    <input type="hidden" name="action" value="Reject">
+                                    <button type="submit" style="background: #ef4444; padding: 8px 15px; font-size: 12px;">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="text-align: center; color: var(--text-muted); margin-top: 20px;">No pending registrations at this time.</p>
+            {% endif %}
+        </div>
+        
+        <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+
+    <script>
+        document.getElementById('dateInput').valueAsDate = new Date();
+
+        function showTab(evt, tabId) {
+            var i, forms, btns;
+            forms = document.getElementsByClassName("form-box");
+            for (i = 0; i < forms.length; i++) {
+                forms[i].classList.remove("active-form");
+                forms[i].style.display = "none";
+            }
+            btns = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < btns.length; i++) {
+                btns[i].classList.remove("active");
+            }
+            document.getElementById(tabId).classList.add("active-form");
+            document.getElementById(tabId).style.display = "block";
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>

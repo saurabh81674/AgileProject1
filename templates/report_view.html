@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Official Attendance Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Times New Roman', Times, serif; background: white; color: black; margin: 0; padding: 40px; }
+        .print-btn { background: #4f46e5; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-weight: bold; margin-bottom: 20px; }
+        .back-btn { background: #ef4444; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; margin-left: 10px; }
+        
+        .report-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid black; padding-bottom: 15px; margin-bottom: 20px; }
+        .report-header img { width: 100px; height: auto; }
+        .college-details { text-align: center; flex: 1; }
+        .college-details h2 { margin: 0; font-size: 22px; font-style: italic; }
+        .college-details h3 { margin: 5px 0 0 0; font-size: 20px; }
+        .report-title { text-align: center; font-weight: bold; text-decoration: underline; font-size: 18px; margin-bottom: 20px; }
+        
+        .meta-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { border: 1px solid #000; padding: 10px; text-align: center; }
+        th { background-color: #8cb85c; color: white; font-weight: bold; }
+        
+        .summary-stats { font-size: 16px; font-weight: bold; line-height: 1.8; margin-bottom: 40px; border: 1px solid #ccc; padding: 15px; background: #f9f9f9; }
+        .footer-signatures { display: flex; justify-content: space-between; margin-top: 80px; font-weight: bold; }
+        
+        .charts-container { display: flex; justify-content: center; margin-top: 30px; align-items: center; }
+        .chart-box { width: 50%; max-width: 500px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 0; }
+            .charts-container { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button class="print-btn" onclick="window.print()">Print Official Report</button>
+        <a href="/admin_dashboard" class="back-btn">Back to Dashboard</a>
+    </div>
+
+    <div class="report-header">
+        <img src="{{ url_for('static', filename='images/college_logo.jpeg') }}" alt="Logo Left">
+        <div class="college-details">
+            <h2>Vidya Pratishthan's</h2>
+            <h3>Arts, Science & Commerce College, Vidyanagari, Baramati.</h3>
+        </div>
+        <img src="{{ url_for('static', filename='images/college_logo.jpeg') }}" alt="Logo Right">
+    </div>
+
+    <div class="report-title">{{ report_title }}</div>
+
+    <div class="meta-info">
+        <span>Date: {{ current_date }}</span>
+        <span>Time: {{ current_time }}</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Roll No</th>
+                <th>Student / Subject</th>
+                <th>Class</th>
+                <th>Total Lectures</th>
+                <th>Present</th>
+                <th>Attendance %</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in report_data %}
+            <tr>
+                <td><strong>{{ row.roll }}</strong></td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.cls }}</td>
+                <td>{{ row.total }}</td>
+                <td>{{ row.present }}</td>
+                <td><strong>{{ row.percent }}%</strong></td>
+                <td style="color: {{ 'green' if row.remark == 'Safe' else 'red' }}; font-weight: bold;">
+                    {{ row.remark }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary-stats">
+        <div style="text-decoration: underline; margin-bottom: 5px;">Report Summary:</div>
+        <div>Total Entries / Students: {{ summary.total_students }}</div>
+        <div>Average Attendance: {{ summary.avg_attendance }}%</div>
+        {% if show_pie %}
+            <div>Students Above 75% (Safe): {{ summary.safe_students }}</div>
+            <div style="color: #ef4444;">Students Below 75% (Defaulters): {{ summary.defaulters }}</div>
+        {% endif %}
+    </div>
+
+    <div class="charts-container">
+        {% if show_pie %}
+        <div class="chart-box">
+            <canvas id="pieChart"></canvas>
+        </div>
+        {% endif %}
+
+        {% if show_bar %}
+        <div class="chart-box">
+            <canvas id="barChart"></canvas>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="footer-signatures">
+        <div>
+            <p>Signature: Class Teacher</p>
+            <p style="margin-top: 50px;">________________________</p>
+        </div>
+        <div>
+            <p>Signature: Head of Department</p>
+            <p style="margin-top: 50px;">________________________</p>
+        </div>
+    </div>
+
+    <script>
+        const safeCount = {{ summary.safe_students | default(0) }};
+        const defaulterCount = {{ summary.defaulters | default(0) }};
+        const chartLabels = {{ chart_labels | safe }};
+        const chartData = {{ chart_values | safe }};
+
+        {% if show_pie %}
+        new Chart(document.getElementById('pieChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Safe (>= 75%)', 'Defaulters (< 75%)'],
+                datasets: [{
+                    data: [safeCount, defaulterCount],
+                    backgroundColor: ['#8cb85c', '#ef4444']
+                }]
+            }
+        });
+        {% endif %}
+
+        {% if show_bar %}
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Attendance %',
+                    data: chartData,
+                    backgroundColor: '#4f46e5'
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>

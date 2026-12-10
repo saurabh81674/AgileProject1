@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="college-header">
+        <img src="{{ url_for('static', filename='images/college_logo.jpeg') }}" alt="College Logo" class="college-logo">
+        <p class="college-name">Vidya Pratishthan's Arts, Science and Commerce College, Baramati</p>
+    </div>
+
+    <header>
+        <h1>Registration Portal</h1>
+        <p class="subtitle">Create Your Account</p>
+    </header>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="openRole(event, 'StudentForm')">Student</button>
+        <button class="tab-btn" onclick="openRole(event, 'TeacherForm')">Teacher</button>
+        <button class="tab-btn" onclick="openRole(event, 'AdminForm')">Admin</button>
+    </div>
+
+    <div class="forms-wrapper">
+        <div id="StudentForm" class="form-box active-form">
+            <h2>Student Enrollment</h2>
+            <form action="/save_student" method="POST">
+                <label>Full Name</label>
+                <input type="text" pattern="[A-Za-z ]+" name="student_name" placeholder="Full Name" required>
+                <label>Roll Number</label>
+                <input type="number" name="roll_number" placeholder="e.g. 101" required>
+                <label>Class</label>
+                <select name="class_name">
+                    <option>SY BSc CS</option>
+                    <option>TY BSc CS</option>
+                </select>
+                <label>Department</label>
+                <input type="text" pattern="[A-Za-z ]+" name="department" placeholder="Computer Science" required>
+                <label>Academic Year</label>
+                <input type="number" name="year" placeholder="2024" required>
+                <label>Email Address</label>
+                <input type="email" name="email" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit">Register Student</button>
+            </form>
+        </div>
+
+        <div id="TeacherForm" class="form-box">
+            <h2>Teacher Registration</h2>
+            <form action="/save_teacher" method="POST">
+                <label>Full Name</label>
+                <input type="text" pattern="[A-Za-z ]+" name="teacher_name" placeholder="Prof. Name" required>
+                <label>Department</label>
+                <input type="text" pattern="[A-Za-z ]+" name="department" placeholder="Computer Science" required>
+                <label>Select Subjects Taught</label>
+                <div style="margin-top: 5px; margin-bottom: 15px;">
+                     <input type="checkbox" name="subjects" value="Advanced Python Programming"> Advanced Python Programming<br>
+                     <input type="checkbox" name="subjects" value="Data Structures"> Data Structures<br>
+                     <input type="checkbox" name="subjects" value="Software Engineering"> Software Engineering<br>
+                     <input type="checkbox" name="subjects" value="Database Management"> Database Management<br>
+                </div>
+                <label>Email Address</label>
+                <input type="email" name="email" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit">Register Teacher</button>
+            </form>
+        </div>
+
+        <div id="AdminForm" class="form-box">
+            <h2>Admin Setup</h2>
+            <form action="/create_admin" method="POST">
+                <label>Admin Name</label>
+                <input type="text" pattern="[A-Za-z ]+" name="admin_name" required>
+                <label>Email Address</label>
+                <input type="email" name="email" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit">Create Admin</button>
+            </form>
+        </div>
+
+        <p class="link-text">
+            Already have an account? <a href="/">Login Here</a>
+        </p>
+    </div>
+    <script>
+        function openRole(evt, roleId) {
+            var i, formBoxes, tabButtons;
+            formBoxes = document.getElementsByClassName("form-box");
+            for (i = 0; i < formBoxes.length; i++) { formBoxes[i].classList.remove("active-form"); }
+            tabButtons = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tabButtons.length; i++) { tabButtons[i].classList.remove("active"); }
+            document.getElementById(roleId).classList.add("active-form");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>

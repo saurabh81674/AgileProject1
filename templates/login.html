@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="college-header">
+        <img src="{{ url_for('static', filename='images/college_logo.jpeg') }}" alt="College Logo" class="college-logo">
+        <p class="college-name">Vidya Pratishthan's ASCC, Baramati</p>
+    </div>
+
+    <header>
+        <h1>Login Portal</h1>
+        <p class="subtitle">Access Your Dashboard</p>
+    </header>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="openRole(event, 'StudentLogin')">Student</button>
+        <button class="tab-btn" onclick="openRole(event, 'TeacherLogin')">Teacher</button>
+        <button class="tab-btn" onclick="openRole(event, 'AdminLogin')">Admin</button>
+    </div>
+
+    <div class="forms-wrapper">
+        <div id="StudentLogin" class="form-box active-form">
+            <h2>Student Login</h2>
+            <form action="/auth_student" method="POST">
+                <label>Email Address</label>
+                <input type="email" name="email" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit">Login as Student</button>
+            </form>
+        </div>
+
+        <div id="TeacherLogin" class="form-box">
+            <h2>Teacher Login</h2>
+            <form action="/auth_teacher" method="POST">
+                <label>Email Address</label>
+                <input type="email" name="email" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit">Login as Teacher</button>
+            </form>
+        </div>
+
+        <div id="AdminLogin" class="form-box">
+            <h2>Admin Login</h2>
+            <form action="/auth_admin" method="POST">
+                <label>Email Address</label>
+                <input type="email" name="email" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit">Login as Admin</button>
+            </form>
+        </div>
+
+        <p class="link-text">
+            Don't have an account? <a href="/login">Register Here</a>
+        </p>
+    </div>
+
+    <script>
+        function openRole(evt, roleId) {
+            var i, formBoxes, tabButtons;
+            formBoxes = document.getElementsByClassName("form-box");
+            for (i = 0; i < formBoxes.length; i++) { formBoxes[i].classList.remove("active-form"); }
+            tabButtons = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tabButtons.length; i++) { tabButtons[i].classList.remove("active"); }
+            document.getElementById(roleId).classList.add("active-form");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>

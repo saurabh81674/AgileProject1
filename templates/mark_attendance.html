@@ -1,0 +1,45 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Mark Attendance</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    </head>
+    <body>
+        <header><h1>Attendance Sheet</h1></header>
+
+        <div class="attendance-table-container">
+            <div class="info-bar">{{ class_name }} | {{ subject }} | {{ date }}</div>
+
+            <form action="/submit_attendance" method="POST">
+                <input type="hidden" name="class_name" value="{{ class_name }}">
+                <input type="hidden" name="attendance_date" value="{{ date }}">
+                <input type="hidden" name="subject" value="{{ subject }}">
+
+                <table class="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Student Name</th>
+                            <th style="text-align: center;">Mark Absent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student[2] }}</td>
+                            <td>{{ student[1] }}</td>
+                            <td style="text-align: center;">
+                                <input type="checkbox" name="absent_ids" value="{{ student[0] }}" class="absent-check"
+                                {% if student[0] in absent_list %} checked {% endif %}>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <button type="submit" style="margin-top: 20px;">Save/Update Records</button>
+            </form>
+            <a href="/teacher_dashboard" class="btn-logout" style="color: grey;">Cancel</a>
+        </div>
+    </body>
+    </html>

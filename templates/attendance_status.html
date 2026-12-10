@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Status</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Attendance Status</h1>
+        <p class="subtitle">{{ class_name }} | {{ subject }} | {{ date }}</p>
+    </header>
+
+    <div class="forms-wrapper">
+        <div class="form-box active-form" style="text-align: center;">
+            {% if exists %}
+                <p style="color: green; font-weight: 600;">Attendance already recorded for this subject on this date.</p>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="/view_day_attendance?class_name={{class_name}}&date={{date}}&subject={{subject}}" class="tab-btn active" style="text-decoration: none; flex: 1;">View Records</a>
+                    <form action="/mark_attendance" method="POST" style="flex: 1;">
+                        <input type="hidden" name="class_name" value="{{class_name}}">
+                        <input type="hidden" name="attendance_date" value="{{date}}">
+                        <input type="hidden" name="subject" value="{{subject}}">
+                        <button type="submit">Edit Records</button>
+                    </form>
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted);">No attendance recorded yet for this subject.</p>
+                <form action="/mark_attendance" method="POST">
+                    <input type="hidden" name="class_name" value="{{class_name}}">
+                    <input type="hidden" name="attendance_date" value="{{date}}">
+                    <input type="hidden" name="subject" value="{{subject}}">
+                    <button type="submit">Take New Attendance</button>
+                </form>
+            {% endif %}
+            <br>
+            <a href="/teacher_dashboard" style="color: grey; text-decoration: none;">Go Back</a>
+        </div>
+    </div>
+</body>
+</html>

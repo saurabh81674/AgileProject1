@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .dashboard-container { max-width: 800px; margin: 0 auto; width: 100%; }
+        .profile-card { background: var(--card-bg); padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;}
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+        .stat-box { background: var(--card-bg); padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-bottom: 4px solid var(--primary-color); }
+        .stat-value { font-size: 24px; font-weight: bold; margin-top: 10px; }
+        .filter-section { background: var(--card-bg); padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px; }
+        .filter-section select { flex: 1; margin-top: 0; }
+        .status-present { color: green; font-weight: bold; }
+        .status-absent { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Student Portal</h1>
+        <p class="subtitle">Track Your Academic Attendance</p>
+    </header>
+
+    <div class="dashboard-container">
+        
+        <div class="profile-card">
+            <div>
+                <h2 style="margin: 0; color: var(--text-main);">{{ name }}</h2>
+                <p style="margin: 5px 0 0 0; color: var(--text-muted);">Class: {{ cls }} | Roll No: {{ roll }}</p>
+            </div>
+            <a href="/logout" class="btn-logout" style="margin: 0; padding: 10px 20px;">Logout</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div style="color: var(--text-muted); font-size: 14px;">Total Lectures</div>
+                <div class="stat-value" id="statTotal">{{ total }}</div>
+            </div>
+            <div class="stat-box">
+                <div style="color: var(--text-muted); font-size: 14px;">Lectures Attended</div>
+                <div class="stat-value" id="statPresent" style="color: green;">{{ present }}</div>
+            </div>
+            <div class="stat-box">
+                <div style="color: var(--text-muted); font-size: 14px;">Attendance %</div>
+                <div class="stat-value" id="statPercent" style="color: {{ 'red' if percentage < 75 else 'green' }};">{{ percentage }}%</div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <label style="margin: 0; white-space: nowrap;">Filter by Subject:</label>
+            <select id="subjectFilter" onchange="filterAndCalculate()">
+                <option value="All">All Subjects</option>
+                {% for subject in subjects %}
+                    <option value="{{ subject }}">{{ subject }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="attendance-table-container">
+            <table class="attendance-table" id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record[0] }}</td>
+                        <td class="subject-cell">{{ record[1] }}</td>
+                        <td class="{{ 'status-present' if record[2] == 'Present' else 'status-absent' }} status-cell">
+                            {{ record[2] }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function filterAndCalculate() {
+            let filterValue = document.getElementById("subjectFilter").value;
+            let table = document.getElementById("attendanceTable");
+            let rows = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+            
+            let visibleTotal = 0;
+            let visiblePresent = 0;
+
+            for (let i = 0; i < rows.length; i++) {
+                let subjectCell = rows[i].getElementsByClassName("subject-cell")[0].innerText;
+                let statusCell = rows[i].getElementsByClassName("status-cell")[0].innerText;
+
+                // Show or Hide Row based on Dropdown
+                if (filterValue === "All" || subjectCell === filterValue) {
+                    rows[i].style.display = "";
+                    visibleTotal++;
+                    if (statusCell.trim() === "Present") {
+                        visiblePresent++;
+                    }
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+
+            // Update the Stats Cards Dynamically
+            document.getElementById("statTotal").innerText = visibleTotal;
+            document.getElementById("statPresent").innerText = visiblePresent;
+            
+            let newPercentage = visibleTotal > 0 ? Math.round((visiblePresent / visibleTotal) * 100) : 0;
+            let percentElement = document.getElementById("statPercent");
+            
+            percentElement.innerText = newPercentage + "%";
+            percentElement.style.color = newPercentage < 75 ? "red" : "green";
+        }
+    </script>
+</body>
+</html>
